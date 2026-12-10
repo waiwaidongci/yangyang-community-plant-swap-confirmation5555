@@ -157,3 +157,47 @@ Content-Type: application/json
   "from": 1800,
   "until": 4300
 }
+
+###
+
+# Seedling swap: arrange tables (six households, one six-cycle wins on coverage)
+POST {{base}}/v1/actions/arrange-swap-tables
+Content-Type: application/json
+Idempotency-Key: swap-arrange-1
+
+{
+  "event": "spring-market",
+  "at": 100,
+  "households": [
+    {"household": "h0", "offers": ["k0"], "wanted": ["k5"]},
+    {"household": "h1", "offers": ["k1"], "wanted": ["k0"]},
+    {"household": "h2", "offers": ["k2"], "wanted": ["k1", "k3"]},
+    {"household": "h3", "offers": ["k3"], "wanted": ["k2"]},
+    {"household": "h4", "offers": ["k4"], "wanted": ["k3"]},
+    {"household": "h5", "offers": ["k5"], "wanted": ["k4"]}
+  ]
+}
+
+###
+
+# Check in at the originally assigned table
+POST {{base}}/v1/actions/checkin-swap-table
+Content-Type: application/json
+
+{"event": "spring-market", "household": "h0", "at": 110}
+
+###
+
+# Rebook a no-show seedling to a household that wants it
+POST {{base}}/v1/actions/rebook-swap-seedling
+Content-Type: application/json
+
+{"event": "spring-market", "household": "h4", "to_household": "h5", "at": 130}
+
+###
+
+# Look a table up by its original table number
+POST {{base}}/v1/actions/read-swap-table
+Content-Type: application/json
+
+{"event": "spring-market", "table": 1}

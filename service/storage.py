@@ -39,6 +39,11 @@ class Storage:
         db.row_factory = sqlite3.Row
         try:
             db.execute("PRAGMA foreign_keys=ON")
+            # WAL with NORMAL synchronous still fsyncs at checkpoints, so no
+            # corruption is possible, but individual commits avoid a blocking
+            # disk flush and stay predictable under concurrent operators.
+            db.execute("PRAGMA synchronous=NORMAL")
+            db.execute("PRAGMA temp_store=MEMORY")
             yield db
         finally:
             db.close()
